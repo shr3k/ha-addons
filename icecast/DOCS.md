@@ -2,13 +2,15 @@
 
 ## Purpose and example use case
 
-This fork is used to relay internet-radio stations through a local Icecast server when their direct streams are unreliable or intermittently unavailable. Playback devices use the local Icecast mountpoints instead of connecting directly to the upstream providers. FFmpeg handles the upstream connection and publishes each station to Icecast.
+The primary reason for this fork is to work around intermittent playback interruptions experienced with internet-radio receivers based on the **Frontier Silicon** platform. Some upstream radio streams can be unreliable on these devices. This add-on relays the stations through a local Icecast server, so the receiver plays the local relay rather than connecting directly to the original provider.
 
 The original use case is based on three Spanish stations:
 
 - **KISS FM CADENA**
 - **KISS FM CANARIAS**
 - **HIT FM**
+
+After configuring a stream in this add-on, you must also add its local Icecast URL manually to **airable.fm** as a **Personal Stream**. This makes the relay available in the airable interface on a compatible radio. The add-on does not automatically register streams with airable, and a Personal Stream is separate from the station's entry in the airable catalogue.
 
 The station URLs below are examples from this setup, not mandatory defaults. Replace them with the current stream URLs available to you.
 
@@ -52,6 +54,16 @@ streams:
 The optional genre and website_url settings are sent to Icecast as station metadata (icy-genre and icy-url). The stream name is sent as icy-name.
 
 These ICY fields describe the stream; they do not carry station artwork. In the setup described above, the radio's station logos are provided by the airable station catalogue, not by the locally relayed MP3 stream. A user-created Personal Stream in airable should therefore not be expected to inherit the catalogue station's logo.
+
+### Adding streams to airable.fm
+
+For each configured stream:
+
+1. Determine its local Icecast URL using the Home Assistant IP address, port, and mountpoint (for example, `http://192.168.50.101:8000/kissfm.mp3`).
+2. Add that URL in airable.fm as a **Personal Stream**.
+3. Select the Personal Stream on the radio through its airable interface.
+
+This is a separate manual step; configuring the Home Assistant add-on alone does not make the stream appear in airable.
 
 ### Local stream URLs
 
