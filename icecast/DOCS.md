@@ -22,6 +22,7 @@ Here is the important snippet listed under **Options** heading in the addon's co
 - name: iHeartRadio Cafe
   mountpoint: iheartcafe
   stream_url: https://stream.revma.ihrhls.com/zc6951/hls.m3u8
+  transcoding: mp3
 ```
 
 ### Option: name
@@ -47,6 +48,10 @@ where HA_IP_ADDRESS is the LAN IP address of the Home Assistant instance
 eg. if your home assistant IP address is 192.168.1.10, and the mountpoint is iheartcafe, then the media URL is: http://192.168.1.10:8000/iheartcafe
 
 The mountpoint must be unique for each stream that you want to push to the Icecast server, and contain no spaces.
+
+### Option: transcoding
+
+Controls how ffmpeg handles the audio for this stream. `mp3` encodes audio as MP3 at 128 kbps. This is the default when the option is omitted, preserving existing configurations. `copy` passes through the input audio codec without re-encoding; use it only when the input stream already uses an MP3-compatible codec, since the Icecast endpoint is served as MP3.
 
 # Additional info
 
