@@ -6,13 +6,15 @@ Installs the Icecast streaming server as a Home Assistant add-on.
 
 ## About
 
-This fork is used to relay radio stations through a locally hosted Icecast server when their direct internet-radio streams are unreliable or intermittently unavailable. The local Icecast URLs provide a stable endpoint for playback devices on the home network while FFmpeg reconnects to the upstream station streams.
+The primary reason for this fork is to work around intermittent playback interruptions experienced with internet-radio receivers based on the **Frontier Silicon** platform. Some upstream radio streams can be unreliable on these devices. The add-on relays the stations through a locally hosted Icecast server, giving the receiver a stable local stream endpoint instead of connecting directly to the original provider.
 
 The original use case includes these Spanish radio stations:
 
 - KISS FM CADENA
 - KISS FM CANARIAS
 - HIT FM
+
+After configuring the streams in this add-on, each local Icecast stream must also be added manually to **airable.fm** as a **Personal Stream** so it can be selected on an airable-enabled radio. Adding a stream here does not automatically add it to the airable catalogue.
 
 The add-on can pass through compatible audio streams without re-encoding (transcoding: copy), keeping CPU usage low. Optional Icecast station metadata can also be configured per stream.
 
