@@ -7,7 +7,7 @@ permissions:
   contents: read
 
 env:
-  ARCHITECTURES: '["aarch64", "amd64", "armhf", "armv7", "i386"]'
+  ARCHITECTURES: '["aarch64", "amd64"]'
   IMAGE_NAME: ha-addon-icecast
   REGISTRY_PREFIX: ghcr.io/shr3k
 
@@ -24,24 +24,10 @@ jobs:
         include:
           - arch: aarch64
             runner: ubuntu-24.04-arm
-            build_from: ghcr.io/home-assistant/aarch64-base-debian:bullseye
-            platform: linux/arm64
+            build_from: ghcr.io/home-assistant/aarch64-base-debian:trixie
           - arch: amd64
             runner: ubuntu-24.04
-            build_from: ghcr.io/home-assistant/amd64-base-debian:bullseye
-            platform: linux/amd64
-          - arch: armhf
-            runner: ubuntu-24.04
-            build_from: ghcr.io/home-assistant/armhf-base-debian:bullseye
-            platform: linux/arm/v6
-          - arch: armv7
-            runner: ubuntu-24.04
-            build_from: ghcr.io/home-assistant/armv7-base-debian:bullseye
-            platform: linux/arm/v7
-          - arch: i386
-            runner: ubuntu-24.04
-            build_from: ghcr.io/home-assistant/i386-base-debian:bullseye
-            platform: linux/386
+            build_from: ghcr.io/home-assistant/amd64-base-debian:trixie
     steps:
       - name: Check out repository
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
@@ -58,7 +44,6 @@ jobs:
           echo "version=${version}" >> "${GITHUB_OUTPUT}"
 
       - name: Build and publish supported architecture image
-        if: matrix.arch == 'aarch64' || matrix.arch == 'amd64'
         uses: home-assistant/builder/actions/build-image@7412f0023ea9b6e58e8bb5059f1660f51376f49a # 2026.09.0
         with:
           arch: ${{ matrix.arch }}
@@ -72,48 +57,6 @@ jobs:
           push: "true"
           cosign: "false"
           version: ${{ steps.addon.outputs.version }}
-
-      - name: Log in to GitHub Container Registry
-        if: matrix.arch == 'armhf' || matrix.arch == 'armv7' || matrix.arch == 'i386'
-        uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4.6.0
-        with:
-          registry: ghcr.io
-          username: ${{ github.repository_owner }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Set up QEMU
-        if: matrix.arch == 'armhf' || matrix.arch == 'armv7' || matrix.arch == 'i386'
-        uses: docker/setup-qemu-action@49b3bc8e6bdd4a60e6116a5414239cba5943d3cf # v3.2.0
-
-      - name: Set up Docker Buildx
-        if: matrix.arch == 'armhf' || matrix.arch == 'armv7' || matrix.arch == 'i386'
-        uses: docker/setup-buildx-action@37fe631027851001ddb9b187196cc803df7f5f0e # v4.3.0
-
-      - name: Set build metadata
-        if: matrix.arch == 'armhf' || matrix.arch == 'armv7' || matrix.arch == 'i386'
-        id: metadata
-        shell: bash
-        run: echo "created=$(date --rfc-3339=seconds --utc)" >> "${GITHUB_OUTPUT}"
-
-      - name: Build and publish legacy architecture image
-        if: matrix.arch == 'armhf' || matrix.arch == 'armv7' || matrix.arch == 'i386'
-        uses: docker/build-push-action@53b7df96c91f9c12dcc8a07bcb9ccacbed38856a # v7.3.0
-        with:
-          context: ./icecast
-          file: ./icecast/Dockerfile
-          platforms: ${{ matrix.platform }}
-          push: true
-          tags: ${{ env.REGISTRY_PREFIX }}/${{ matrix.arch }}-${{ env.IMAGE_NAME }}:${{ steps.addon.outputs.version }}
-          build-args: |
-            BUILD_ARCH=${{ matrix.arch }}
-            BUILD_VERSION=${{ steps.addon.outputs.version }}
-            BUILD_FROM=${{ matrix.build_from }}
-          labels: |
-            io.hass.arch=${{ matrix.arch }}
-            io.hass.version=${{ steps.addon.outputs.version }}
-            org.opencontainers.image.created=${{ steps.metadata.outputs.created }}
-            org.opencontainers.image.source=https://github.com/${{ github.repository }}
-            org.opencontainers.image.version=${{ steps.addon.outputs.version }}
 
   manifest:
     name: Publish multi-architecture manifest
@@ -155,9 +98,6 @@ jobs:
           images=(
             ghcr.io/shr3k/aarch64-ha-addon-icecast
             ghcr.io/shr3k/amd64-ha-addon-icecast
-            ghcr.io/shr3k/armhf-ha-addon-icecast
-            ghcr.io/shr3k/armv7-ha-addon-icecast
-            ghcr.io/shr3k/i386-ha-addon-icecast
           )
           for image in "${images[@]}"; do
             echo "Checking ${image}:${VERSION}"
