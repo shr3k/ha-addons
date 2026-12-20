@@ -5,6 +5,7 @@ on:
 
 permissions:
   contents: read
+  packages: write
 
 env:
   ARCHITECTURES: '["aarch64", "amd64"]'
