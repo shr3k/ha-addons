@@ -1,20 +1,30 @@
 # Home Assistant Add-on: Icecast
 
-Installs the Icecast streaming server as a Home Assistant addon.
+Installs the Icecast streaming server as a Home Assistant add-on.
 
 ![Supports aarch64 Architecture][aarch64-shield] ![Supports amd64 Architecture][amd64-shield]
 
 ## About
 
-Certain radio stations and live streams won't play on a device like a Google Home Mini, especially those HLS streams with a URL ending in m3u8 .
+This fork is used to relay radio stations through a locally hosted Icecast server when their direct internet-radio streams are unreliable or intermittently unavailable. The local Icecast URLs provide a stable endpoint for playback devices on the home network while FFmpeg reconnects to the upstream station streams.
 
-A possible solution is to push those streams to a streaming server like Icecast that is on the local network, then the Google Home Mini can access the stream from the Icecast server.
+The original use case includes these Spanish radio stations:
+
+- KISS FM CADENA
+- KISS FM CANARIAS
+- HIT FM
+
+The add-on can pass through compatible audio streams without re-encoding (transcoding: copy), keeping CPU usage low. Optional Icecast station metadata can also be configured per stream.
+
+This is a personal-use example; the station list and stream URLs are not built into the add-on. Configure your own sources in the Home Assistant add-on options.
 
 ## Features
 
-- starts an Icecast server
-- access to Icecast's dashboard/admin page through Home Assistant Sidebar menu.
-- can pre-configure multiple input streams to be pushed to the Icecast server.
+- runs an Icecast server
+- exposes Icecast's dashboard/admin page through the Home Assistant sidebar
+- relays multiple configurable input streams to local Icecast mountpoints
+- supports audio passthrough (copy) or MP3 transcoding (mp3)
+- supports optional per-stream genre and website metadata
 
 [aarch64-shield]: https://img.shields.io/badge/aarch64-yes-green.svg
 [amd64-shield]: https://img.shields.io/badge/amd64-yes-green.svg
