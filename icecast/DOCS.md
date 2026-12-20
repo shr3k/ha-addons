@@ -1,65 +1,72 @@
 # Home Assistant Add-on: Icecast
 
-# Configuration Tab
+## Purpose and example use case
 
-In addition to starting an Icecast server on port 8000, the addon also has an ability to push input streams to the Icecast server without needing an external program like ffmpeg or butt to do so, although you can go that way too if needed.
+This fork is used to relay internet-radio stations through a local Icecast server when their direct streams are unreliable or intermittently unavailable. Playback devices use the local Icecast mountpoints instead of connecting directly to the upstream providers. FFmpeg handles the upstream connection and publishes each station to Icecast.
 
-The addon's configuration page allows you to configure this.
+The original use case is based on three Spanish stations:
 
-## Default configuration
+- **KISS FM CADENA**
+- **KISS FM CANARIAS**
+- **HIT FM**
 
-The default configuration pushes 1 stream to the icecast server.
+The station URLs below are examples from this setup, not mandatory defaults. Replace them with the current stream URLs available to you.
 
-![default configuration][default_configuration]
+## Configuration
 
-Here is the result on the Icecast dashboard/status page:
+In addition to starting an Icecast server on port 8000, the add-on can push multiple input streams to the Icecast server using FFmpeg.
 
-![icecast status default config][icecast_default_config]
+### Example configuration
 
-Here is the important snippet listed under **Options** heading in the addon's configuration page.
+~~~yaml
+streams:
+  - name: KISS FM CADENA
+    mountpoint: kissfm.mp3
+    stream_url: http://kissfm.kissfmradio.cires21.com/kissfm.mp3
+    transcoding: copy
+    genre: Pop
+    website_url: https://www.kissfm.es/
 
-```yaml
-- name: iHeartRadio Cafe
-  mountpoint: iheartcafe
-  stream_url: https://stream.revma.ihrhls.com/zc6951/hls.m3u8
-  transcoding: mp3
-```
+  - name: KISS FM CANARIAS
+    mountpoint: kissfmcanarias.mp3
+    stream_url: http://kissfmcanarias.kissfmradio.cires21.com/kissfmcanarias.mp3
+    transcoding: copy
+    genre: Pop
+    website_url: https://www.kissfm.es/
 
-### Option: name
+  - name: HIT FM
+    mountpoint: hitfm.mp3
+    stream_url: https://hitfm.kissfmradio.cires21.com/hitfm.mp3
+    transcoding: copy
+    genre: Dance / Pop
+    website_url: https://www.hitfm.es/
+~~~
 
-This property is shown as **Stream Name** on the Icecast dashboard
+### Audio handling
 
-### Option: stream_url
+- **transcoding: copy** passes the incoming audio through without re-encoding. This minimizes CPU usage and preserves the source audio. Use it when the upstream codec is compatible with the MP3 Icecast output.
+- **transcoding: mp3** encodes the audio as MP3 at 128 kbps. This is the default when the option is omitted and is useful when the input format needs conversion.
 
-The input stream URL. The addon uses ffmpeg to push this input stream to the Icecast server
+### Station metadata
 
-This property is shown as **Stream Description** on the Icecast dashboard
+The optional genre and website_url settings are sent to Icecast as station metadata (icy-genre and icy-url). The stream name is sent as icy-name.
 
-### Option: mountpoint
+These ICY fields describe the stream; they do not carry station artwork. In the setup described above, the radio's station logos are provided by the airable station catalogue, not by the locally relayed MP3 stream. A user-created Personal Stream in airable should therefore not be expected to inherit the catalogue station's logo.
 
-Mountpoint is the HTTP endpoint on the Icecast server that is available to your client devices(VLC player, Google Home Mini) to play the stream.
+### Local stream URLs
 
-The full media URLs is in the following form:
+The mountpoint is the HTTP endpoint served by the local Icecast server. Clients on the home network play:
 
-**http://<HA_IP_ADDRESS>:8000/<MOUNTPOINT\>**
+http://<HA_IP_ADDRESS>:8000/<MOUNTPOINT>
 
-where HA_IP_ADDRESS is the LAN IP address of the Home Assistant instance
+For example, if Home Assistant is at 192.168.50.101, the KISS FM CADENA endpoint is:
 
-eg. if your home assistant IP address is 192.168.1.10, and the mountpoint is iheartcafe, then the media URL is: http://192.168.1.10:8000/iheartcafe
+http://192.168.50.101:8000/kissfm.mp3
 
-The mountpoint must be unique for each stream that you want to push to the Icecast server, and contain no spaces.
+Each mountpoint must be unique and contain no spaces.
 
-### Option: transcoding
+## Icecast administration
 
-Controls how ffmpeg handles the audio for this stream. `mp3` encodes audio as MP3 at 128 kbps. This is the default when the option is omitted, preserving existing configurations. `copy` passes through the input audio codec without re-encoding; use it only when the input stream already uses an MP3-compatible codec, since the Icecast endpoint is served as MP3.
+The admin/relay/source password in the default configuration is password.
 
-# Additional info
-
-admin/relay/source password is password
-
-Icecast docs [here](https://www.icecast.org/docs/icecast-trunk/)
-
-[default_configuration]: https://raw.githubusercontent.com/mohankumargupta/icecast/master/images/default-configuration.png
-[icecast_default_config]: https://raw.githubusercontent.com/mohankumargupta/icecast/master/images/icecast-default-configuration.png
-
-
+Icecast documentation: https://www.icecast.org/docs/icecast-trunk/
