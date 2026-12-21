@@ -1,7 +1,7 @@
 name: "Icecast"
 description: "An icecast2 server with ffmpeg streams hosted"
 url: https://github.com/shr3k/ha-addons/tree/master/icecast
-version: "0.3.1"
+version: "0.3.2"
 slug: "icecast"
 init: false
 arch:
