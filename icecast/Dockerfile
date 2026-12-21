@@ -1,5 +1,5 @@
-ARG BUILD_FROM
-FROM $BUILD_FROM
+ARG BUILD_FROM=ghcr.io/home-assistant/base-debian:trixie
+FROM ${BUILD_FROM}
 
 RUN apt -qq -y update && \
     apt -qq -y install icecast2 ffmpeg nginx python3 && \
