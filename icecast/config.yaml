@@ -14,7 +14,7 @@ ingress_port: 8099
 ingress_stream: true
 panel_icon: mdi:radio
 ports:
-  8000/tcp: 8000
+  8002/tcp: 8000
 options:
   streams:
     - name: iHeartRadio Cafe

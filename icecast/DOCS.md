@@ -67,6 +67,8 @@ This is a separate manual step; configuring the Home Assistant add-on alone does
 
 ### Local stream URLs
 
+Streams start on demand when a player requests their mountpoint. The first request may take up to 20 seconds while the input connects. After the last listener disconnects, the stream stops after 60 seconds without listeners. The existing stream URL and port remain the same.
+
 The mountpoint is the HTTP endpoint served by the local Icecast server. Clients on the home network play:
 
 http://<HA_IP_ADDRESS>:8000/<MOUNTPOINT>

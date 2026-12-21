@@ -2,7 +2,7 @@ ARG BUILD_FROM
 FROM $BUILD_FROM
 
 RUN apt -qq -y update && \
-    apt -qq -y install icecast2 ffmpeg nginx && \
+    apt -qq -y install icecast2 ffmpeg nginx python3 && \
     apt -y autoclean && \
     apt clean
 
@@ -13,6 +13,7 @@ RUN mkdir -p /var/log/icecast2 && \
     chown -R icecast2 /usr/share/icecast2
 COPY rootfs /
 RUN find /etc/cont-init.d -name "*.sh" -exec chmod a+x {} \;
+RUN chmod a+x /etc/services.d/stream-gateway/run
 
-EXPOSE 8000
+EXPOSE 8002
 
