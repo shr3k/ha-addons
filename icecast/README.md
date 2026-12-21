@@ -25,6 +25,7 @@ This is a personal-use example; the station list and stream URLs are not built i
 - runs an Icecast server
 - exposes Icecast's dashboard/admin page through the Home Assistant sidebar
 - relays multiple configurable input streams to local Icecast mountpoints
+- starts FFmpeg on the first listener and stops it after 60 seconds without listeners
 - supports audio passthrough (copy) or MP3 transcoding (mp3)
 - supports optional per-stream genre and website metadata
 

@@ -67,7 +67,9 @@ This is a separate manual step; configuring the Home Assistant add-on alone does
 
 ### Local stream URLs
 
-Streams start on demand when a player requests their mountpoint. The first request may take up to 20 seconds while the input connects. After the last listener disconnects, the stream stops after 60 seconds without listeners. The existing stream URL and port remain the same.
+FFmpeg starts on demand when the first player requests a configured mountpoint. This avoids continuously downloading and transcoding every source when nobody is listening. The first request waits for the source to connect and the Icecast mountpoint to become ready; this can take up to 20 seconds. If the source cannot be reached or the mountpoint does not become ready in that time, the request fails and can be retried after the source is available.
+
+When the last listener disconnects, FFmpeg keeps the stream alive for 60 seconds. If no listener reconnects during that period, FFmpeg stops. A later request starts it again. The local stream URL and port do not change.
 
 The mountpoint is the HTTP endpoint served by the local Icecast server. Clients on the home network play:
 
